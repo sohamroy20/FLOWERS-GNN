@@ -1,0 +1,11 @@
+name: airfoil
+dataset: airfoil
+root: data/benchmarks/airfoil_geofno
+downsamplex: 1
+downsampley: 1
+ntrain: 1000
+ntest: 200
+nval: 100
+normalize: true      # upstream uses none; set false to match exactly
+batch_size: 4
+num_workers: 4

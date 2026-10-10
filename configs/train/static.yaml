@@ -1,0 +1,13 @@
+# Static-benchmark training. Mirrors Transolver's exp_darcy.py recipe.
+epochs: 500
+
+optimizer:
+  _target_: torch.optim.AdamW
+  lr: 1e-3
+  weight_decay: 1e-5
+
+max_grad_norm: 0.1
+deriv_weight: 0.1   # 0.0 disables the derivative term
+
+checkpoint:
+  save_every_n_epochs: 50

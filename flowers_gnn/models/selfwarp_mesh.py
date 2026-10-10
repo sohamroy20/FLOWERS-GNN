@@ -44,7 +44,8 @@ def _knn_interpolate_multihead(
     """
     N, H, head_dim = v_heads.shape
 
-    queries = (pos.unsqueeze(1) + flow).reshape(N * H, 2)   # [N*H, 2]
+    d = pos.shape[-1]
+    queries = (pos.unsqueeze(1) + flow).reshape(N * H, d)   # [N*H, d]
     batch_qry = batch_idx.repeat_interleave(H)              # [N*H]
 
     with torch.no_grad():
@@ -142,6 +143,7 @@ class SelfWarpMesh(nn.Module):
         num_heads: int = 4,
         k_interp: int = 3,
         max_disp: float = 0.5,
+        space_dim: int = 2,
     ):
         super().__init__()
         if latent_dim % num_heads != 0:
@@ -155,7 +157,8 @@ class SelfWarpMesh(nn.Module):
         self.max_disp = max_disp
         self.norm_pre_warp = nn.LayerNorm(latent_dim)
         self.value_head = MLP(latent_dim, latent_dim, latent_dim)
-        self.flow_head = MLP(latent_dim, latent_dim, num_heads * 2)
+        self.space_dim = space_dim
+        self.flow_head = MLP(latent_dim, latent_dim, num_heads * space_dim)
         self.out_proj = nn.Linear(latent_dim, latent_dim)
         # Start as an identity warp: displacements begin at zero and the model
         # learns to reach outward, rather than starting scattered and having to
@@ -175,7 +178,6 @@ class SelfWarpMesh(nn.Module):
         x = self.norm_pre_warp(h)
 
         v = self.value_head(x)
-        flow = self.flow_head(x).view(-1, self.num_heads, 2)
         v_heads = v.view(-1, self.num_heads, self.head_dim)
 
         # Bound displacements to a fraction of the domain. Without this the flow
@@ -185,7 +187,7 @@ class SelfWarpMesh(nn.Module):
         # Scaling by the per-graph extent keeps max_disp dataset-independent.
         with torch.no_grad():
             extent = (pos.max(dim=0).values - pos.min(dim=0).values).max()
-        flow = torch.tanh(self.flow_head(x)).view(-1, self.num_heads, 2)
+        flow = torch.tanh(self.flow_head(x)).view(-1, self.num_heads, self.space_dim)
         flow = flow * (self.max_disp * extent)
 
        # warped_heads = []

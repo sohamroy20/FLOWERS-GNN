@@ -1,0 +1,11 @@
+name: darcy
+dataset: darcy
+train_path: data/benchmarks/darcy/piececonst_r421_N1024_smooth1.mat
+test_path:  data/benchmarks/darcy/piececonst_r421_N1024_smooth2.mat
+downsample: 5
+ntrain: 1000
+ntest: 200
+nval: 100
+normalize: true
+batch_size: 4
+num_workers: 4

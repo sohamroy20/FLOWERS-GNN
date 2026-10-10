@@ -1,0 +1,9 @@
+name: elasticity
+dataset: elasticity
+root: data/benchmarks/elasticity
+ntrain: 1000
+ntest: 200
+nval: 100
+normalize: true
+batch_size: 1      # matches upstream Transolver_Elas.sh
+num_workers: 2

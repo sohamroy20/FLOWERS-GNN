@@ -50,6 +50,8 @@ class FlowersMesh(nn.Module):
         max_disp: float = 0.5,
         n_fields: int = 2,
         use_node_type: bool = True,
+        out_fields: int | None = None,
+        space_dim: int = 2,
     ):
         super().__init__()
 
@@ -57,7 +59,9 @@ class FlowersMesh(nn.Module):
         self.n_fields = n_fields
         self.use_node_type = use_node_type
         self.node_in_dim = n_fields + (NodeType.SIZE if use_node_type else 0)
-        self.output_size = n_fields            # per-field delta
+        # Static tasks may predict fewer channels than they consume
+        # (Airfoil: 2 coordinates in, 1 Mach value out).
+        self.output_size = out_fields if out_fields is not None else n_fields
 
         # Lift 11 -> latent_dim
         self.lift = nn.Linear(self.node_in_dim, latent_dim)
@@ -69,6 +73,7 @@ class FlowersMesh(nn.Module):
                 num_heads=num_heads,
                 k_interp=k_interp,
                 max_disp=max_disp,
+                space_dim=space_dim,
             )
             for _ in range(num_blocks)
         ])

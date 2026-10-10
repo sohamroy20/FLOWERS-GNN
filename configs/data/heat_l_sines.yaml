@@ -1,0 +1,17 @@
+name: heat_l_sines
+_dataset_: rigno
+root: data/rigno
+nc_path: data/rigno/Heat-L-Sines.nc
+norm_stats_path: data/rigno/Heat-L-Sines_norm_stats.pt
+n_fields: 1
+knn_k: 6
+batch_size: 2
+num_workers: 4
+train_in_memory: true
+valid_in_memory: true
+test_in_memory: true
+max_train_trajectories: null
+max_valid_trajectories: null
+max_test_trajectories: null
+train_noise_std: 0.0018
+train_noise_gamma: 1.0
